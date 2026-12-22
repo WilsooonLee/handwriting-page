@@ -1,0 +1,343 @@
+/* 手写笔记样式：米色点阵纸 + 黑色墨水 */
+
+@font-face {
+  font-family: "Yozai";
+  src: url("fonts/yozai-medium.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("fonts/caveat-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF;
+}
+
+:root {
+  --paper: #F7F6E8;
+  --ink: #141414;
+  --desk: #2A2826;
+  --sheet-w: 49.625rem;      /* A4 @96dpi = 794px */
+  --sheet-h: 70.1875rem;     /* 1123px */
+  --pad-x: 3.5rem;
+  --pad-y: 3.25rem;
+  --lh: 2.125rem;            /* 行距 = 2 个点阵间距 */
+  --fs: 1.4rem;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  /* 纸张随视口等比缩放；打印时固定为 A4 */
+  font-size: clamp(6px, calc((100vw - 48px) / 49.625), 19px);
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  background-image: radial-gradient(120% 90% at 50% 0%, #35322E 0%, #2A2826 55%, #1F1E1C 100%);
+  color: var(--ink);
+  font-family: "Caveat", "Yozai", "Kaiti SC", "STKaiti", "KaiTi", serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.25rem;
+  padding: 2.5rem 1rem 4rem;
+}
+
+/* ── 纸张 ── */
+.sheet {
+  position: relative;
+  width: var(--sheet-w);
+  height: var(--sheet-h);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 44px -18px rgba(0, 0, 0, .65);
+  overflow: hidden;
+}
+
+.sheet.over { height: auto; min-height: var(--sheet-h); }
+
+.paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ink {
+  position: relative;
+  height: 100%;
+  padding: var(--pad-y) var(--pad-x);
+  font-size: var(--fs);
+  line-height: var(--lh);
+  filter: url(#ink);
+}
+
+.pageno {
+  position: absolute;
+  right: var(--pad-x);
+  bottom: 1.35rem;
+  font-size: 1.15rem;
+  line-height: 1;
+  opacity: .5;
+}
+
+/* ── 版式层级 ── */
+.blk {
+  margin: 0;
+  padding: 0;
+  /* 手写也会换行，但避免末行只剩零星几个字 */
+  text-wrap: pretty;
+}
+
+.gap { height: 1.0625rem; }
+
+.title {
+  text-align: center;
+  font-size: 1.95rem;
+  line-height: 2.6rem;
+  letter-spacing: .2em;
+  text-indent: .2em;
+}
+
+.sub {
+  text-align: center;
+  font-size: 1.25rem;
+  line-height: var(--lh);
+  letter-spacing: .08em;
+}
+
+/* 题目标题不画横线，改用略大的字号保持层级 */
+.h { white-space: nowrap; font-size: 1.12em; }
+
+.h .num {
+  display: inline-block;
+  min-width: 4.3em;
+}
+
+.h .ttl { padding-bottom: .12em; }
+
+.h2 {
+  text-align: center;
+  letter-spacing: .1em;
+}
+
+.lv1 { margin-left: 0; }
+
+.lv2 {
+  margin-left: 1.2em;
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+}
+
+.lv3 { margin-left: 2.6em; }
+
+.lv4 { margin-left: 4.4em; }
+
+/* ── 公式元素 ── */
+sup, sub {
+  font-size: .64em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sup { top: -.62em; }
+sub { bottom: -.28em; }
+
+.ss {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: -0.42em;
+  font-size: .62em;
+  line-height: 1.02;
+  margin-left: .06em;
+}
+
+.ss sup, .ss sub {
+  font-size: 1em;
+  top: auto;
+  bottom: auto;
+  position: static;
+}
+
+.fr {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1.3;
+  margin: 0 .42em;
+}
+
+.fr .nu { padding: 0 .35em .08em; }
+
+.fr .de {
+  padding: .1em .35em 0;
+  border-top: 1.5px solid var(--ink);
+}
+
+/* 手绘下划线：一条带起伏的墨线，贴在笔迹下沿（{u:文字}） */
+.ul {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='4' viewBox='0 0 28 4'%3E%3Cpath d='M0 2.6 C5 .9 9 3.3 14 2.1 S23 1.1 28 2.4' fill='none' stroke='%23141414' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: 1.75em .22em;
+  padding-bottom: .1em;
+}
+
+.pw { white-space: nowrap; }
+
+/* ── 分段函数 ── */
+.cases {
+  display: flex;
+  align-items: center;
+  margin-left: 2.6em;
+}
+
+.cases .cl { margin-right: .3em; }
+
+.cases .brace {
+  flex: none;
+  width: 1.15rem;
+  align-self: flex-start;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.cases .rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.cases .row { display: flex; }
+
+.cases .v { min-width: 6.2em; }
+.cases .cond { min-width: 8em; }
+
+/* ── 手绘表格：无框线，靠列距与对齐读表 ── */
+.tblwrap { margin: .35rem 0 .35rem 2.6em; }
+
+.tb {
+  border-collapse: collapse;
+  font-size: .92em;
+  transform: rotate(-.22deg);
+}
+
+.tb th, .tb td {
+  padding: .1rem .75rem;
+  text-align: center;
+  line-height: 1.95rem;
+  white-space: nowrap;
+}
+
+/* 表头不画横线，靠字号与行距区分 */
+.tb th { font-weight: 400; font-size: 1.05em; padding-bottom: .3rem; }
+
+/* ── 字形：每个字是一枚内联 SVG，取自真实笔迹实例 ── */
+.g {
+  display: inline-block;
+  overflow: visible;
+  vertical-align: -0.2em;
+  fill: currentColor;
+  text-indent: 0;
+  transform: translateY(var(--dy, 0)) rotate(var(--r, 0deg)) skewX(var(--sk, -3deg));
+}
+
+/* 没有笔迹、退回字体的字：字号收到和手写笔迹的墨迹差不多大 */
+.fb { font-size: .9em; }
+
+/* 合成笔迹（缺字）只留极细的描边柔化边缘，笔锋靠自己画出来 */
+.g .pen {
+  stroke: currentColor;
+  stroke-width: 9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.w {
+  display: inline-block;
+  white-space: nowrap;
+  text-indent: 0;
+}
+
+.j0  { --r: -1.1deg; --dy:  .4px; --sk: -2.4deg; }
+.j1  { --r:  .9deg; --dy: -.5px; --sk: -3.8deg; }
+.j2  { --r: -.5deg; --dy:  .2px; --sk: -3.1deg; }
+.j3  { --r: 1.3deg; --dy:  .6px; --sk: -2.1deg; }
+.j4  { --r: -1.4deg; --dy: -.3px; --sk: -4.2deg; }
+.j5  { --r:  .4deg; --dy:  .5px; --sk: -2.8deg; }
+.j6  { --r: -.8deg; --dy: -.6px; --sk: -3.4deg; }
+.j7  { --r: 1.1deg; --dy:  .1px; --sk: -4.0deg; }
+.j8  { --r: -.3deg; --dy: -.4px; --sk: -2.2deg; }
+.j9  { --r:  .7deg; --dy:  .7px; --sk: -3.6deg; }
+.j10 { --r: -1.2deg; --dy:  .3px; --sk: -3.0deg; }
+.j11 { --r:  .2deg; --dy: -.2px; --sk: -4.4deg; }
+
+/* ── 屏幕工具条（打印时隐藏） ── */
+.tools {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.tools button,
+.tools a {
+  font: 500 13px/1 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #F2EFE6;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px;
+  padding: .55rem 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .15s ease;
+}
+
+.tools button:hover,
+.tools a:hover { background: rgba(255, 255, 255, .2); }
+
+.tools button:focus-visible,
+.tools a:focus-visible { outline: 2px solid #F2EFE6; outline-offset: 2px; }
+
+#measure {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: calc(var(--sheet-w) - 2 * var(--pad-x));
+  visibility: hidden;
+  font-size: var(--fs);
+  line-height: var(--lh);
+  font-family: "Caveat", "Yozai", "Kaiti SC", "STKaiti", "KaiTi", serif;
+}
+
+/* ── 打印 ── */
+@page { size: A4 portrait; margin: 0; }
+
+@media print {
+  html { font-size: 16px; }
+  body { background: #fff; }
+  .stage { gap: 0; padding: 0; }
+  .sheet {
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  .noprint { display: none; }
+}

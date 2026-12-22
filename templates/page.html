@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="creative-medium" content="visual-report">
+<title>手写页</title>
+<link rel="preload" as="style" href="engine/hand.css">
+<link rel="preload" as="script" href="content.js">
+<link rel="preload" as="script" href="engine/glyphs.js">
+<link rel="preload" as="script" href="engine/medians.js">
+<link rel="preload" as="script" href="engine/medians-extra.js">
+<link rel="preload" as="script" href="engine/medians-custom.js">
+<link rel="preload" as="script" href="engine/hand.js">
+<link rel="stylesheet" href="engine/hand.css">
+<style>
+  /* 题号栏宽度：题号写作「题 1」时用 2.4em，写作「第 1 题」时用 3.2em */
+  /* .h .num { min-width: 2.4em; } */
+</style>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="ink" x="-1%" y="-1%" width="102%" height="102%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="11" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="dotgrid" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="translate(4.5 10)">
+      <circle cx="8.5" cy="8.5" r="1.05" fill="#231F20" fill-opacity=".22"/>
+    </pattern>
+    <defs id="glyphdefs"></defs>
+  </defs>
+</svg>
+
+<div class="tools noprint">
+  <button type="button" id="printBtn">打印 / 导出 PDF</button>
+</div>
+
+<main class="stage" id="stage"></main>
+<div id="measure" aria-hidden="true"></div>
+
+<!-- 内容文件：window.HW_CONTENT = [ … ] -->
+<script src="content.js"></script>
+<script src="engine/glyphs.js"></script>
+<script src="engine/medians.js"></script>
+<script src="engine/medians-extra.js"></script>
+<!-- 补字脚本写出的文件，缺字补完刷新即可；没有这个文件就删掉这一行和上面那行 preload -->
+<script src="engine/medians-custom.js"></script>
+<script src="engine/hand.js"></script>
+<script>
+  document.getElementById('printBtn').addEventListener('click', function () {
+    window.print();
+  });
+</script>
+</body>
+</html>
